@@ -16,6 +16,14 @@ setInterval(() => {
     numberOfRequestsForUser = {};
 }, 1000)
 
+app.use((req, res, next) => {
+  const currentRequestCount = (numberOfRequestsForUser[req.headers['user-id']] || 0) + 1;
+  numberOfRequestsForUser[req.headers['user-id']] = currentRequestCount;
+
+  if(currentRequestCount> 5)return res.status(404).json({})
+    next()
+})
+
 app.get('/user', function(req, res) {
   res.status(200).json({ name: 'john' });
 });
